@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瑞吉外卖 · 管理端登录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 20%, #1c2b4a 0%, #0b1220 55%, #070a12 100%);
+            display: flex; align-items: center; justify-content: center;
+            padding: 24px; color: #e8edf7;
+        }
+        .wrap {
+            width: 100%; max-width: 980px;
+            display: grid; grid-template-columns: 1fr 420px;
+            gap: 48px; align-items: center;
+        }
+        /* 左侧品牌区 */
+        .brand .tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 14px; border-radius: 999px;
+            background: rgba(255, 138, 61, .12);
+            border: 1px solid rgba(255, 138, 61, .3);
+            color: #ffab6b; font-size: 13px; letter-spacing: .5px;
+        }
+        .brand h1 {
+            font-size: 46px; line-height: 1.25; margin: 22px 0 16px;
+            letter-spacing: 2px; font-weight: 800;
+            background: linear-gradient(120deg, #ffffff 20%, #ffb072 90%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .brand p { color: #93a2bd; font-size: 15px; line-height: 1.9; max-width: 380px; }
+        .brand .points { margin-top: 28px; display: flex; flex-direction: column; gap: 12px; }
+        .brand .point { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #b9c6dc; }
+        .brand .dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #ff8a3d; box-shadow: 0 0 10px #ff8a3d;
+        }
+        /* 右侧卡片 */
+        .card {
+            background: rgba(255, 255, 255, .055);
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 20px;
+            padding: 36px 32px 30px;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+        }
+        .card h2 { font-size: 21px; font-weight: 700; margin-bottom: 6px; }
+        .card .sub { font-size: 13px; color: #8b9bb6; margin-bottom: 26px; }
+        .field { margin-bottom: 18px; }
+        .field label { display: block; font-size: 13px; color: #9fb0c9; margin-bottom: 8px; }
+        .field input {
+            width: 100%; height: 46px; padding: 0 14px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 11px; color: #eaf0fa; font-size: 15px; outline: none;
+            transition: .2s;
+        }
+        .field input::placeholder { color: #62718c; }
+        .field input:focus {
+            border-color: rgba(255, 138, 61, .7);
+            background: rgba(255, 138, 61, .07);
+            box-shadow: 0 0 0 3px rgba(255, 138, 61, .12);
+        }
+        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .btn {
+            width: 100%; height: 48px; margin-top: 6px;
+            border: 0; border-radius: 11px; cursor: pointer;
+            font-size: 16px; font-weight: 700; letter-spacing: 1px; color: #14100c;
+            background: linear-gradient(120deg, #ffb066, #ff7a2f);
+            box-shadow: 0 10px 24px rgba(255, 122, 47, .28);
+            transition: .2s;
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(255, 122, 47, .36); }
+        .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+        .tip {
+            min-height: 20px; font-size: 13px; margin-top: 14px; line-height: 1.6;
+            color: #ff8d8d; word-break: break-all;
+        }
+        .tip.ok { color: #6fe3a5; }
+        .switch {
+            margin-top: 20px; text-align: center; font-size: 13px; color: #8b9bb6;
+        }
+        .switch a { color: #ff9d55; text-decoration: none; font-weight: 600; cursor: pointer; }
+        .switch a:hover { text-decoration: underline; }
+        .hidden { display: none !important; }
+        .foot { margin-top: 18px; font-size: 12px; color: #5d6b83; text-align: center; }
+        @media (max-width: 860px) {
+            .wrap { grid-template-columns: 1fr; gap: 28px; max-width: 440px; }
+            .brand h1 { font-size: 34px; }
+            .brand .points, .brand p { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <aside class="brand">
+        <span class="tag">Spring Boot 综合项目实战</span>
+        <h1>瑞吉外卖<br>后台管理系统</h1>
+        <p>第 10 章示例项目：员工登录、员工注册、登录状态校验与退出，密码采用 MD5 加密存储，登录状态保存在 Session 中。</p>
+        <div class="points">
+            <div class="point"><span class="dot"></span>账号密码登录，未登录自动拦截</div>
+            <div class="point"><span class="dot"></span>注册后即可使用新账号进入系统</div>
+            <div class="point"><span class="dot"></span>密码 MD5 加密，Session 记录登录状态</div>
+        </div>
+    </aside>
+
+    <main class="card">
+        <!-- 登录面板 -->
+        <div id="loginPanel">
+            <h2>管理员登录</h2>
+            <div class="sub">初始账号 admin / 123456</div>
+            <form id="loginForm" autocomplete="off">
+                <div class="field">
+                    <label for="username">登录账号</label>
+                    <input id="username" type="text" placeholder="请输入登录账号" maxlength="32">
+                </div>
+                <div class="field">
+                    <label for="password">登录密码</label>
+                    <input id="password" type="password" placeholder="请输入登录密码" maxlength="32">
+                </div>
+                <button class="btn" id="loginBtn" type="submit">登 录</button>
+                <div class="tip" id="loginTip"></div>
+            </form>
+            <div class="switch">还没有账号？<a id="toRegister">注册员工账号</a></div>
+            <div class="foot">瑞吉外卖 · 第 10 章示例</div>
+        </div>
+
+        <!-- 注册面板 -->
+        <div id="registerPanel" class="hidden">
+            <h2>注册员工账号</h2>
+            <div class="sub">注册成功后返回登录页</div>
+            <form id="registerForm" autocomplete="off">
+                <div class="field">
+                    <label for="rUsername">登录账号</label>
+                    <input id="rUsername" type="text" placeholder="3 位及以上，建议字母加数字" maxlength="32">
+                </div>
+                <div class="field">
+                    <label for="rName">员工姓名</label>
+                    <input id="rName" type="text" placeholder="请输入姓名" maxlength="32">
+                </div>
+                <div class="field">
+                    <label for="rPhone">手机号</label>
+                    <input id="rPhone" type="text" placeholder="11 位手机号" maxlength="11">
+                </div>
+                <div class="row2">
+                    <div class="field">
+                        <label for="rPassword">密码（8 位以上，含大小写和特殊字符）</label>
+                        <input id="rPassword" type="password" placeholder="例如 Abc@12345" maxlength="32">
+                    </div>
+                    <div class="field">
+                        <label for="rPassword2">确认密码</label>
+                        <input id="rPassword2" type="password" placeholder="再次输入" maxlength="32">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="rSex">性别</label>
+                    <input id="rSex" type="text" placeholder="男 / 女，可不填" maxlength="2">
+                </div>
+                <button class="btn" id="registerBtn" type="submit">注 册</button>
+                <div class="tip" id="registerTip"></div>
+            </form>
+            <div class="switch">已有账号？<a id="toLogin">返回登录</a></div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const $ = id => document.getElementById(id);
+
+    function showTip(el, text, ok) {
+        el.textContent = text || '';
+        el.className = 'tip' + (ok ? ' ok' : '');
+    }
+
+    // 密码强度校验：至少 8 位，含大写、小写字母和特殊字符
+    function pwdError(p) {
+        if (!p) return '请输入密码';
+        if (p.length < 8) return '密码不能少于 8 位';
+        if (p.length > 32) return '密码不能超过 32 位';
+        if (!/[A-Z]/.test(p)) return '密码需包含至少 1 个大写字母';
+        if (!/[a-z]/.test(p)) return '密码需包含至少 1 个小写字母';
+        if (!/[^A-Za-z0-9]/.test(p)) return '密码需包含至少 1 个特殊字符，如 @ # $';
+        if (/[^\x21-\x7E]/.test(p)) return '密码只能包含字母、数字和可见符号';
+        return '';
+    }
+
+    async function post(url, data) {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+    }
+
+    $('toRegister').onclick = () => {
+        $('loginPanel').classList.add('hidden');
+        $('registerPanel').classList.remove('hidden');
+        $('rUsername').focus();
+    };
+    $('toLogin').onclick = () => {
+        $('registerPanel').classList.add('hidden');
+        $('loginPanel').classList.remove('hidden');
+    };
+
+    // 登录
+    $('loginForm').onsubmit = async e => {
+        e.preventDefault();
+        const username = $('username').value.trim();
+        const password = $('password').value;
+        if (!username) return showTip($('loginTip'), '请输入登录账号');
+        if (!password) return showTip($('loginTip'), '请输入登录密码');
+
+        const btn = $('loginBtn');
+        btn.disabled = true;
+        btn.textContent = '登录中…';
+        try {
+            const data = await post('/employee/login', { username, password });
+            if (data.code === 1) {
+                showTip($('loginTip'), '登录成功，正在进入系统…', true);
+                setTimeout(() => { location.href = '/backend/index.html'; }, 500);
+            } else {
+                showTip($('loginTip'), data.msg || '登录失败');
+            }
+        } catch (err) {
+            showTip($('loginTip'), '请求失败：' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '登 录';
+        }
+    };
+
+    // 注册
+    $('registerForm').onsubmit = async e => {
+        e.preventDefault();
+        const username = $('rUsername').value.trim();
+        const name = $('rName').value.trim();
+        const phone = $('rPhone').value.trim();
+        const password = $('rPassword').value;
+        const password2 = $('rPassword2').value;
+        const sex = $('rSex').value.trim();
+
+        if (username.length < 3) return showTip($('registerTip'), '登录账号不能少于 3 位');
+        if (!name) return showTip($('registerTip'), '请填写员工姓名');
+        if (!/^1[3-9]\d{9}$/.test(phone)) return showTip($('registerTip'), '请输入正确的手机号');
+        const pwdMsg = pwdError(password);
+        if (pwdMsg) return showTip($('registerTip'), pwdMsg);
+        if (password !== password2) return showTip($('registerTip'), '两次输入的密码不一致');
+
+        const btn = $('registerBtn');
+        btn.disabled = true;
+        btn.textContent = '注册中…';
+        try {
+            const data = await post('/employee/register', { username, name, phone, password, sex });
+            if (data.code === 1) {
+                showTip($('registerTip'), data.msg || '注册成功', true);
+                setTimeout(() => {
+                    $('registerPanel').classList.add('hidden');
+                    $('loginPanel').classList.remove('hidden');
+                    $('username').value = username;
+                    $('password').value = '';
+                    $('password').focus();
+                    showTip($('loginTip'), '注册成功，请使用新账号登录', true);
+                }, 900);
+            } else {
+                showTip($('registerTip'), data.msg || '注册失败');
+            }
+        } catch (err) {
+            showTip($('registerTip'), '请求失败：' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '注 册';
+        }
+    };
+</script>
+</body>
+</html>
