@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瑞吉外卖 · 管理后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+            min-height: 100vh; background: #f5f6fa; color: #1c2434;
+        }
+        .topbar {
+            height: 64px; background: #fff; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 28px;
+            border-bottom: 1px solid #e8ebf2; position: sticky; top: 0; z-index: 10;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 1px; }
+        .logo .mark {
+            width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+            background: linear-gradient(135deg, #ffb066, #ff6f21); color: #fff; font-size: 15px;
+            box-shadow: 0 6px 14px rgba(255, 111, 33, .3);
+        }
+        .userbox { display: flex; align-items: center; gap: 14px; font-size: 14px; color: #5a6883; }
+        .userbox .avatar {
+            width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+            background: #fff1e6; color: #ff6f21; font-weight: 700;
+        }
+        .logout {
+            height: 34px; padding: 0 16px; border: 1px solid #e2e6ef; background: #fff;
+            border-radius: 9px; cursor: pointer; font-size: 13px; color: #4a5872;
+        }
+        .logout:hover { border-color: #ff8a3d; color: #ff6f21; }
+        .main { max-width: 1080px; margin: 0 auto; padding: 30px 24px 60px; }
+        .hero {
+            background: linear-gradient(120deg, #17243d, #24344f 60%, #3a2a1d);
+            border-radius: 18px; padding: 32px 34px; color: #fff;
+            box-shadow: 0 16px 36px rgba(23, 36, 61, .18);
+        }
+        .hero .hello { font-size: 13px; color: #ffb98a; letter-spacing: 1px; }
+        .hero h1 { font-size: 28px; margin: 10px 0 8px; font-weight: 800; letter-spacing: 1px; }
+        .hero p { font-size: 14px; color: rgba(255, 255, 255, .62); line-height: 1.8; }
+        .section-title { margin: 34px 0 16px; font-size: 17px; font-weight: 700; }
+        .info {
+            background: #fff; border-radius: 16px; padding: 8px 26px;
+            border: 1px solid #eceff6;
+        }
+        .info-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 0; border-bottom: 1px dashed #eef1f7; font-size: 14px;
+        }
+        .info-row:last-child { border-bottom: 0; }
+        .info-row .k { color: #7b879e; }
+        .info-row .v { font-weight: 600; color: #222d42; }
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 999px;
+            background: #e8f8ef; color: #18a05e; font-size: 12px; font-weight: 600;
+        }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+        .mod {
+            background: #fff; border: 1px solid #eceff6; border-radius: 16px; padding: 22px;
+            transition: .2s;
+        }
+        .mod:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(23, 36, 61, .09); }
+        .mod .icon {
+            width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+            background: #fff3e9; font-size: 19px; margin-bottom: 14px;
+        }
+        .mod h3 { font-size: 15px; margin-bottom: 8px; }
+        .mod p { font-size: 12.5px; color: #8a95a9; line-height: 1.8; }
+        .note {
+            margin-top: 26px; background: #fffbe9; border: 1px solid #ffe9a8; color: #8a6a12;
+            border-radius: 12px; padding: 14px 18px; font-size: 13px; line-height: 1.9;
+        }
+        .hidden { display: none; }
+        @media (max-width: 620px) {
+            .topbar { padding: 0 16px; }
+            .userbox span.name { display: none; }
+            .hero { padding: 26px 22px; }
+            .hero h1 { font-size: 23px; }
+        }
+    </style>
+</head>
+<body>
+<div class="topbar">
+    <div class="logo"><div class="mark">瑞</div>瑞吉外卖 · 管理后台</div>
+    <div class="userbox">
+        <div class="avatar" id="avatar">管</div>
+        <span class="name" id="empName">加载中…</span>
+        <button class="logout" id="logoutBtn">退出登录</button>
+    </div>
+</div>
+
+<div class="main" id="main" style="visibility:hidden">
+    <div class="hero">
+        <div class="hello">REGGE TAKEAWAY ADMIN</div>
+        <h1 id="welcome">欢迎回来</h1>
+        <p>登录状态保存在 Session 中，未登录访问后台接口会被过滤器拦截并跳回登录页。</p>
+    </div>
+
+    <div class="section-title">当前账号</div>
+    <div class="info">
+        <div class="info-row"><span class="k">登录账号</span><span class="v" id="infoUsername">-</span></div>
+        <div class="info-row"><span class="k">员工姓名</span><span class="v" id="infoName">-</span></div>
+        <div class="info-row"><span class="k">手机号</span><span class="v" id="infoPhone">-</span></div>
+        <div class="info-row"><span class="k">账号状态</span><span class="v"><span class="badge" id="infoStatus">启用</span></span></div>
+        <div class="info-row"><span class="k">注册时间</span><span class="v" id="infoTime">-</span></div>
+    </div>
+
+    <div class="section-title">功能模块</div>
+    <div class="grid">
+        <div class="mod">
+            <div class="icon">🍽️</div>
+            <h3>分类管理</h3>
+            <p>维护菜品分类与套餐分类，本章示例未展开，可作为后续练习扩展。</p>
+        </div>
+        <div class="mod">
+            <div class="icon">🥘</div>
+            <h3>菜品管理</h3>
+            <p>菜品的增删改查、起售停售与口味配置，本章示例未展开。</p>
+        </div>
+        <div class="mod">
+            <div class="icon">🎁</div>
+            <h3>套餐管理</h3>
+            <p>套餐与菜品关联管理，本章示例未展开。</p>
+        </div>
+        <div class="mod">
+            <div class="icon">🧾</div>
+            <h3>订单明细</h3>
+            <p>订单查询与状态流转，本章示例未展开。</p>
+        </div>
+    </div>
+
+    <div class="note">
+        本示例聚焦第 10 章的注册登录模块：员工登录、员工注册、登录拦截、退出登录，以及用户端的顾客注册与两种登录方式。其余业务模块可沿用同样的 Mapper / Service / Controller 三层结构继续实现。
+    </div>
+</div>
+
+<script>
+    const $ = id => document.getElementById(id);
+
+    async function get(url) {
+        const res = await fetch(url);
+        return await res.json();
+    }
+
+    function toLogin() {
+        location.href = '/backend/page/login/login.html';
+    }
+
+    function formatTime(t) {
+        return t || '-';
+    }
+
+    // 页面加载时校验登录状态并回显信息
+    (async function init() {
+        try {
+            const res = await get('/employee/current');
+            if (res.code !== 1 || !res.data) {
+                toLogin();
+                return;
+            }
+            const emp = res.data;
+            const name = emp.name || emp.username;
+            $('empName').textContent = name;
+            $('avatar').textContent = name.slice(0, 1);
+            $('welcome').textContent = '欢迎回来，' + name;
+            $('infoUsername').textContent = emp.username || '-';
+            $('infoName').textContent = emp.name || '-';
+            $('infoPhone').textContent = emp.phone || '-';
+            $('infoStatus').textContent = emp.status === 1 ? '启用' : '禁用';
+            $('infoStatus').style.background = emp.status === 1 ? '#e8f8ef' : '#ffecec';
+            $('infoStatus').style.color = emp.status === 1 ? '#18a05e' : '#e5484d';
+            $('infoTime').textContent = formatTime(emp.createTime);
+            $('main').style.visibility = 'visible';
+        } catch (err) {
+            toLogin();
+        }
+    })();
+
+    // 退出登录
+    $('logoutBtn').onclick = async () => {
+        try {
+            await fetch('/employee/logout', { method: 'POST' });
+        } catch (e) { /* 忽略网络异常，直接回登录页 */ }
+        localStorage.removeItem('employee');
+        toLogin();
+    };
+</script>
+</body>
+</html>
