@@ -1,0 +1,38 @@
+@host = http://localhost:8080
+
+### 1. 管理员登录（账号密码），登录后的会话 Cookie 会自动保存复用
+POST {{host}}/employee/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+### 18. 根据 ID 查询员工信息（需已登录），id=1 为管理员
+GET {{host}}/admin/employee/1
+
+### 2. 用户端发送验证码
+POST {{host}}/user/sendMsg
+Content-Type: application/json
+
+{
+  "phone": "13700000000"
+}
+
+### 3. 用户端验证码登录（把上一步返回的 6 位验证码替换到 code）
+POST {{host}}/user/login
+Content-Type: application/json
+
+{
+  "phone": "13700000000",
+  "code": "000000"
+}
+
+### 4. 查询当前登录用户信息（需已登录）
+GET {{host}}/user/info
+
+### 5. 未登录访问受保护接口，期望 code=401
+### 说明：本分段要在没有登录 Cookie 的情况下运行。可把这一段单独复制到一个新建的
+### .http 文件里运行，或先清除本脚本保存的 Cookie，再执行本请求。
+GET {{host}}/user/info

@@ -10,9 +10,10 @@
 - 应用启动约 4.6 秒，Tomcat 监听 8080 端口；
 - `tests/api_test.py` 的 46 个断言全部通过，覆盖员工登录、员工注册、用户注册、密码强度校验、密码登录、随机验证码登录、5 分钟内失败 5 次锁定、退出和未登录拦截；
 - 统一响应改造的三条必跑用例（`tests/result_check.py`）全部通过：正确账号返回 200、错误密码返回 4001、空用户名返回 400；
+- 新增接口自测（`tests/employee_query_check.py`）8 项全部通过：未登录访问受保护接口返回 401、管理员登录后按 ID 查员工、用户登录后访问 /user/info；
 - 管理端两个页面、用户端两个页面均返回 200。
 
-想自己复验，先启动项目，再执行 `python tests/api_test.py`；只看登录三条用例就跑 `python tests/result_check.py`。
+想自己复验，先启动项目，再执行 `python tests/api_test.py`；只看登录三条用例就跑 `python tests/result_check.py`；看新增接口跑 `python tests/employee_query_check.py`。
 
 ## 一、技术栈
 
@@ -115,6 +116,8 @@ password: 123456
 | POST | /user/sendMsg | 发送验证码 | 否 |
 | POST | /user/logout | 用户退出 | 否 |
 | GET | /user/current | 当前用户信息 | 是 |
+| GET | /admin/employee/{id} | 按 ID 查询员工信息 | 是 |
+| GET | /user/info | 当前用户信息（与 /user/current 同义） | 是 |
 
 ### 统一响应格式
 
@@ -127,26 +130,28 @@ password: 123456
 | code | 含义 | 触发场景 |
 | --- | --- | --- |
 | 200 | 成功 | 账号密码 / 验证码校验通过 |
+| 401 | 未登录或登录已过期 | 未登录访问受保护接口，由登录过滤器拦截 |
 | 400 | 参数错误 | 用户名或手机号为空、格式不对、验证码缺失或过期 |
 | 4001 | 账号或密码错误 | 账号不存在、密码或验证码不匹配、未注册 |
 | 4002 | 账号已被禁用 | 账号状态为禁用 |
 | 4003 | 账号已锁定 | 5 分钟内失败满 5 次，锁定 5 分钟 |
 | 500 | 系统异常 | 兜底异常，由全局异常处理器返回 |
 
-注册、退出、当前登录信息这几个接口暂时仍沿用旧的 `R` 结构：`code` 为 1 表示成功，0 表示失败。未登录时接口返回 `{"code":0,"msg":"NOTLOGIN","data":null}`，前端看到这个就跳登录页。
+注册、退出、当前登录信息这几个接口暂时仍沿用旧的 `R` 结构：`code` 为 1 表示成功，0 表示失败。未登录访问受保护接口时，过滤器统一返回 `{"code":401,"msg":"NOTLOGIN","data":null}`，前端看到非成功码就跳登录页。
 
 ## 六、代码结构
 
 ```
 reggie
 ├── pom.xml
+├── api.http                             IDEA HTTP Client 接口测试脚本
 ├── sql/reggie.sql                       建库建表脚本
 ├── src/main/java/com/itheima/reggie
 │   ├── ReggieApplication.java           启动类，扫描 @WebFilter
 │   ├── common
 │   │   ├── R.java                        旧版统一返回结果（注册/退出/current 仍在用）
 │   │   ├── Result.java                   统一响应结果（登录接口使用）
-│   │   ├── ResultCode.java               响应状态码枚举（200/400/4001/4002/4003/500）
+│   │   ├── ResultCode.java               响应状态码枚举（200/401/400/4001/4002/4003/500）
 │   │   ├── BaseContext.java              ThreadLocal 存当前登录 id
 │   │   ├── Md5Util.java                  密码加密
 │   │   ├── PasswordValidator.java        密码强度校验
@@ -172,6 +177,7 @@ reggie
 │   │   └── impl/                         两个实现类
 │   └── controller
 │       ├── EmployeeController.java
+│       ├── AdminEmployeeController.java   按 ID 查询员工
 │       └── UserController.java
 └── src/main/resources
     ├── application.yml
@@ -183,7 +189,8 @@ reggie
         └── page/login.html               用户端登录、注册页
 └── tests
     ├── api_test.py                      完整接口自测（46 项断言）
-    └── result_check.py                  登录三条必跑用例（200/4001/400）
+    ├── result_check.py                  登录三条必跑用例（200/4001/400）
+    └── employee_query_check.py          按 ID 查员工、/user/info 与 401 自测（8 项）
 ```
 
 ## 七、关键实现说明

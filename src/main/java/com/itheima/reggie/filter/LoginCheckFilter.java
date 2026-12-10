@@ -96,6 +96,6 @@ public class LoginCheckFilter implements Filter {
 
     private void writeNotLogin(HttpServletResponse res) throws IOException {
         res.setContentType("application/json;charset=UTF-8");
-        res.getWriter().write("{\"code\":0,\"msg\":\"NOTLOGIN\",\"data\":null}");
+        res.getWriter().write("{\"code\":401,\"msg\":\"NOTLOGIN\",\"data\":null}");
     }
 }

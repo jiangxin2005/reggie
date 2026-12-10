@@ -205,7 +205,7 @@ public class UserController {
     /**
      * 当前登录用户信息
      */
-    @GetMapping("/current")
+    @GetMapping({"/current", "/info"})
     public R<User> current(HttpServletRequest request) {
         Object id = request.getSession().getAttribute("user");
         if (id == null) {

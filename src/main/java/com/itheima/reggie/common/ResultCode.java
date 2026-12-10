@@ -13,6 +13,7 @@ public enum ResultCode {
 
     SUCCESS(200, "操作成功"),
     PARAM_ERROR(400, "参数错误"),
+    UNAUTHORIZED(401, "未登录或登录已过期"),
     PASSWORD_ERROR(4001, "账号或密码错误"),
     ACCOUNT_DISABLED(4002, "账号已被禁用"),
     ACCOUNT_LOCKED(4003, "账号已锁定"),
